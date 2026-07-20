@@ -1,0 +1,17 @@
+{
+  "name": "sci-fi-shorts-pipeline",
+  "version": "1.0.0",
+  "description": "Automated pipeline: pulls a hand-written sci-fi 'what if' script from a queue, generates video + voice, assembles it, and uploads to YouTube.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "get-refresh-token": "node scripts/get-refresh-token.js"
+  },
+  "dependencies": {
+    "@higgsfield/client": "^0.2.1",
+    "googleapis": "^144.0.0",
+    "dotenv": "^16.4.5",
+    "node-fetch": "^3.3.2"
+  }
+}
