@@ -1,0 +1,48 @@
+name: Publish Sci-Fi Shorts
+
+on:
+  schedule:
+    # Twice daily, UTC. Adjust to taste - these land ~10am and ~6pm US Eastern.
+    - cron: '0 14 * * *'
+    - cron: '0 22 * * *'
+  workflow_dispatch: {} # lets you trigger a run manually from the Actions tab
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # so the job can commit the updated queue back
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run pipeline
+        env:
+          HF_CREDENTIALS: ${{ secrets.HF_CREDENTIALS }}
+          HF_VIDEO_ENDPOINT: ${{ vars.HF_VIDEO_ENDPOINT }}
+          HF_AUDIO_ENDPOINT: ${{ vars.HF_AUDIO_ENDPOINT }}
+          HF_VOICE_ID: ${{ vars.HF_VOICE_ID }}
+          CHARACTER_REFERENCE_IMAGE_URL: ${{ vars.CHARACTER_REFERENCE_IMAGE_URL }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS }}
+          CHANNEL_NICHE: ${{ vars.CHANNEL_NICHE }}
+        run: npm start
+
+      - name: Commit updated queue state
+        run: |
+          git config user.name "shorts-pipeline-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add config/queue.json
+          git diff --staged --quiet || git commit -m "chore: consume queued script [skip ci]"
+          git push
